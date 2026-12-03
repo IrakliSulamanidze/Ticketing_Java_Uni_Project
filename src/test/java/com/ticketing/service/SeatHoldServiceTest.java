@@ -98,6 +98,16 @@ class SeatHoldServiceTest {
     }
 
     @Test
+    void soldSeatIsRefused() {
+        // arrange
+        givenSeat();
+        seat.sell();
+
+        // act + assert
+        assertThrows(SeatUnavailableException.class, () -> seatHoldService.holdSeats(anna, 1L, List.of(5L)));
+    }
+
+    @Test
     void expiredHoldIsTakenOver() {
         // arrange
         givenSeat();
