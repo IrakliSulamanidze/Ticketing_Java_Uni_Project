@@ -1,0 +1,27 @@
+package com.ticketing.model;
+
+import com.ticketing.TestData;
+import com.ticketing.exception.InvalidInputException;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class MoneyTransactionTest {
+
+    private final Event event = TestData.event(TestData.organizer("Laura"), 10);
+
+    @Test
+    void paymentCountsAsMoneyIn() {
+        MoneyTransaction payment = new Payment(event, new BigDecimal("40.00"), null);
+
+        assertEquals(new BigDecimal("40.00"), payment.signedAmount());
+    }
+
+    @Test
+    void negativeAmountIsRejected() {
+        assertThrows(InvalidInputException.class, () -> new Payment(event, new BigDecimal("-1.00"), null));
+    }
+}
