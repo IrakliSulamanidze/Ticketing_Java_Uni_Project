@@ -61,6 +61,18 @@ public class EventController {
         return EventResponse.from(eventService.createEvent(user, request));
     }
 
+    @PostMapping("/{id}/cancel")
+    public EventResponse cancel(@PathVariable Long id, Principal principal) {
+        User user = userService.getByEmail(principal.getName());
+        return EventResponse.from(eventService.cancelEvent(user, id));
+    }
+
+    @PostMapping("/{id}/complete")
+    public EventResponse complete(@PathVariable Long id, Principal principal) {
+        User user = userService.getByEmail(principal.getName());
+        return EventResponse.from(eventService.completeEvent(user, id));
+    }
+
     @PutMapping("/{id}/prices")
     public EventResponse changePrices(@PathVariable Long id, @Valid @RequestBody PricesRequest request, Principal principal) {
         User user = userService.getByEmail(principal.getName());

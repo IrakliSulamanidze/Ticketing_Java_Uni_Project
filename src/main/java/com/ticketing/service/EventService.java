@@ -22,10 +22,12 @@ import java.util.Optional;
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final TicketService ticketService;
     private final AuditService auditService;
 
-    public EventService(EventRepository eventRepository, AuditService auditService) {
+    public EventService(EventRepository eventRepository, TicketService ticketService, AuditService auditService) {
         this.eventRepository = eventRepository;
+        this.ticketService = ticketService;
         this.auditService = auditService;
     }
 
@@ -75,6 +77,24 @@ public class EventService {
         event.changePrices(seatPrice, standingPrice);
         auditService.record(user.getEmail(), "CHANGE_PRICES",
                 event.getCode() + " from " + before + " to " + seatPrice + " / " + standingPrice);
+        return event;
+    }
+
+    public Event cancelEvent(User user, Long eventId) {
+        Event event = getEvent(eventId);
+        checkOwner(user, event);
+        event.cancel();
+        int refunded = ticketService.refundAll(event);
+        auditService.record(user.getEmail(), "CANCEL_EVENT", event.getCode() + ", " + refunded + " tickets refunded");
+        return event;
+    }
+
+    // after this the admin can pay the organizer
+    public Event completeEvent(User user, Long eventId) {
+        Event event = getEvent(eventId);
+        checkOwner(user, event);
+        event.complete();
+        auditService.record(user.getEmail(), "COMPLETE_EVENT", event.getCode());
         return event;
     }
 
