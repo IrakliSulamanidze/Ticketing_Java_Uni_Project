@@ -21,6 +21,13 @@ class MoneyTransactionTest {
     }
 
     @Test
+    void refundCountsAsMoneyOut() {
+        MoneyTransaction refund = new Refund(event, new BigDecimal("25.00"), null, "Cancelled by the customer");
+
+        assertEquals(new BigDecimal("-25.00"), refund.signedAmount());
+    }
+
+    @Test
     void negativeAmountIsRejected() {
         assertThrows(InvalidInputException.class, () -> new Payment(event, new BigDecimal("-1.00"), null));
     }

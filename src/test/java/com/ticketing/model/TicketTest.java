@@ -26,6 +26,28 @@ class TicketTest {
     }
 
     @Test
+    void refundFreesTheSeat() {
+        Seat seat = event.getSeats().get(0);
+        seat.sell();
+        Ticket ticket = new SeatedTicket("ORD-00001-1", order, seat);
+
+        ticket.refund();
+
+        assertEquals(TicketStatus.REFUNDED, ticket.getStatus());
+        assertEquals(SeatStatus.AVAILABLE, seat.getStatus());
+    }
+
+    @Test
+    void refundGivesTheStandingPlaceBack() {
+        event.reserveStanding(3);
+        Ticket ticket = new StandingTicket("ORD-00001-1", order, event);
+
+        ticket.refund();
+
+        assertEquals(8, event.getStandingLeft());
+    }
+
+    @Test
     void seatedTicketPrintsItsSeat() {
         Ticket ticket = new SeatedTicket("ORD-00001-1", order, event.getSeats().get(0));
         ticket.applyDiscount(0);
