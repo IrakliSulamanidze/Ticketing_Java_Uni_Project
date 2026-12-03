@@ -39,6 +39,8 @@ public class Event extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private EventStatus status = EventStatus.ON_SALE;
 
+    private boolean paidOut;
+
     // money always has 2 decimals
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal seatPrice;
@@ -119,6 +121,10 @@ public class Event extends BaseEntity {
         status = EventStatus.COMPLETED;
     }
 
+    public void markPaidOut() {
+        paidOut = true;
+    }
+
     public void changePrices(BigDecimal seatPrice, BigDecimal standingPrice) {
         if (seatPrice.compareTo(BigDecimal.ZERO) <= 0 || standingPrice.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidInputException("Prices must be more than 0");
@@ -149,6 +155,10 @@ public class Event extends BaseEntity {
             }
         }
         return sold;
+    }
+
+    public boolean isPaidOut() {
+        return paidOut;
     }
 
     public String getCode() {

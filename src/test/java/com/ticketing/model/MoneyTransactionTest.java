@@ -28,6 +28,13 @@ class MoneyTransactionTest {
     }
 
     @Test
+    void payoutCountsAsMoneyOut() {
+        MoneyTransaction payout = new Payout(event, new BigDecimal("211.50"), "Commission 10%", "ES9121000418450200051332");
+
+        assertEquals(new BigDecimal("-211.50"), payout.signedAmount());
+    }
+
+    @Test
     void negativeAmountIsRejected() {
         assertThrows(InvalidInputException.class, () -> new Payment(event, new BigDecimal("-1.00"), null));
     }
