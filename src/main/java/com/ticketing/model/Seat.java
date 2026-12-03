@@ -34,6 +34,14 @@ public class Seat extends BaseEntity {
         this.number = number;
     }
 
+    public void hold() {
+        status = SeatStatus.HELD;
+    }
+
+    public void release() {
+        status = SeatStatus.AVAILABLE;
+    }
+
     // what people see, for example B-4
     public String getLabel() {
         return rowLabel + "-" + number;

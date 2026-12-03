@@ -1,5 +1,6 @@
 package com.ticketing.model;
 
+import com.ticketing.exception.EventClosedException;
 import com.ticketing.exception.InvalidInputException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -76,6 +77,16 @@ public class Event extends BaseEntity {
 
     public boolean isOrganizedBy(User user) {
         return organizer.equals(user);
+    }
+
+    // seats can only be held or bought while the event is on sale and has not started yet
+    public void checkOnSale() {
+        if (status != EventStatus.ON_SALE) {
+            throw new EventClosedException("Event " + code + " is " + status);
+        }
+        if (!LocalDateTime.now().isBefore(startsAt)) {
+            throw new EventClosedException("Event " + code + " has already started");
+        }
     }
 
     public void changePrices(BigDecimal seatPrice, BigDecimal standingPrice) {
