@@ -38,6 +38,10 @@ public class Seat extends BaseEntity {
         status = SeatStatus.HELD;
     }
 
+    public void sell() {
+        status = SeatStatus.SOLD;
+    }
+
     public void release() {
         status = SeatStatus.AVAILABLE;
     }

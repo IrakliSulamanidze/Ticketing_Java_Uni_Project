@@ -2,6 +2,7 @@ package com.ticketing.model;
 
 import com.ticketing.exception.EventClosedException;
 import com.ticketing.exception.InvalidInputException;
+import com.ticketing.exception.SeatUnavailableException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -87,6 +88,13 @@ public class Event extends BaseEntity {
         if (!LocalDateTime.now().isBefore(startsAt)) {
             throw new EventClosedException("Event " + code + " has already started");
         }
+    }
+
+    public void reserveStanding(int count) {
+        if (count > getStandingLeft()) {
+            throw new SeatUnavailableException("Only " + getStandingLeft() + " standing places are left");
+        }
+        standingSold = standingSold + count;
     }
 
     public void changePrices(BigDecimal seatPrice, BigDecimal standingPrice) {
