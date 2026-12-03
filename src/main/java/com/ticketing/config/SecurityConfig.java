@@ -18,6 +18,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable());
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/*/seats").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated());
         // a wrong login goes to spring's /error page, so it gets a json body too and no browser popup
