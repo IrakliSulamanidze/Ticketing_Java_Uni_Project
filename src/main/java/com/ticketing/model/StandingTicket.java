@@ -22,6 +22,11 @@ public class StandingTicket extends Ticket {
     }
 
     @Override
+    protected void releasePlace() {
+        getEvent().releaseStanding(1);
+    }
+
+    @Override
     public String getPlace() {
         return "Standing";
     }

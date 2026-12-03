@@ -97,6 +97,28 @@ public class Event extends BaseEntity {
         standingSold = standingSold + count;
     }
 
+    public void releaseStanding(int count) {
+        standingSold = standingSold - count;
+    }
+
+    public void cancel() {
+        if (status != EventStatus.ON_SALE) {
+            throw new EventClosedException("Event " + code + " is already " + status);
+        }
+        status = EventStatus.CANCELLED;
+    }
+
+    // only after it started, before that people still need their tickets
+    public void complete() {
+        if (status != EventStatus.ON_SALE) {
+            throw new EventClosedException("Event " + code + " is already " + status);
+        }
+        if (LocalDateTime.now().isBefore(startsAt)) {
+            throw new EventClosedException("Event " + code + " has not started yet");
+        }
+        status = EventStatus.COMPLETED;
+    }
+
     public void changePrices(BigDecimal seatPrice, BigDecimal standingPrice) {
         if (seatPrice.compareTo(BigDecimal.ZERO) <= 0 || standingPrice.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidInputException("Prices must be more than 0");

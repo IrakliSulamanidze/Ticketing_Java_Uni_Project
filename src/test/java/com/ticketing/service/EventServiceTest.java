@@ -2,11 +2,13 @@ package com.ticketing.service;
 
 import com.ticketing.TestData;
 import com.ticketing.dto.EventRequest;
+import com.ticketing.exception.EventClosedException;
 import com.ticketing.exception.InvalidInputException;
 import com.ticketing.exception.NotFoundException;
 import com.ticketing.exception.UnauthorizedActionException;
 import com.ticketing.model.Customer;
 import com.ticketing.model.Event;
+import com.ticketing.model.EventStatus;
 import com.ticketing.model.Organizer;
 import com.ticketing.repository.EventRepository;
 import org.junit.jupiter.api.Test;
@@ -31,6 +33,9 @@ class EventServiceTest {
 
     @Mock
     private EventRepository eventRepository;
+
+    @Mock
+    private TicketService ticketService;
 
     @Mock
     private AuditService auditService;
@@ -102,6 +107,46 @@ class EventServiceTest {
         assertThrows(UnauthorizedActionException.class,
                 () -> eventService.changePrices(diego, 1L, new BigDecimal("30.00"), new BigDecimal("18.00")));
         assertEquals(new BigDecimal("25.00"), event.getSeatPrice());
+    }
+
+    @Test
+    void cancellingEventRefundsTheTickets() {
+        // arrange
+        Event event = TestData.event(laura, 10);
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(event));
+        when(ticketService.refundAll(event)).thenReturn(3);
+
+        // act
+        eventService.cancelEvent(laura, 1L);
+
+        // assert
+        assertEquals(EventStatus.CANCELLED, event.getStatus());
+        verify(ticketService).refundAll(event);
+        verify(auditService).record("laura@example.com", "CANCEL_EVENT", "EVT-0001, 3 tickets refunded");
+    }
+
+    @Test
+    void organizerCompletesEventAfterItStarted() {
+        // arrange
+        Event event = TestData.event(laura, -1);
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(event));
+
+        // act
+        eventService.completeEvent(laura, 1L);
+
+        // assert
+        assertEquals(EventStatus.COMPLETED, event.getStatus());
+    }
+
+    @Test
+    void cannotCompleteEventBeforeItStarts() {
+        // arrange
+        Event event = TestData.event(laura, 10);
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(event));
+
+        // act + assert
+        assertThrows(EventClosedException.class, () -> eventService.completeEvent(laura, 1L));
+        assertEquals(EventStatus.ON_SALE, event.getStatus());
     }
 
     @Test

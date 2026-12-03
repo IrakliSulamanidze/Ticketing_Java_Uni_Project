@@ -1,5 +1,6 @@
 package com.ticketing.model;
 
+import com.ticketing.exception.RefundNotAllowedException;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
@@ -45,7 +46,18 @@ public abstract class Ticket extends BaseEntity {
 
     public abstract String getPlace();
 
-    // percent is 0 normally and 10 for a group order
+    // refunding is the same for every ticket: mark it refunded, then give the place back
+    public void refund() {
+        if (status == TicketStatus.REFUNDED) {
+            throw new RefundNotAllowedException("Ticket " + code + " was already refunded");
+        }
+        status = TicketStatus.REFUNDED;
+        releasePlace();
+    }
+
+    // only the subclass knows what the place is, a seat or a standing spot
+    protected abstract void releasePlace();
+
     public void applyDiscount(int percent) {
         BigDecimal full = basePrice();
         BigDecimal off = full.multiply(BigDecimal.valueOf(percent)).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);

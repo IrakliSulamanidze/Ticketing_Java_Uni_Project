@@ -27,6 +27,11 @@ public class SeatedTicket extends Ticket {
     }
 
     @Override
+    protected void releasePlace() {
+        seat.release();
+    }
+
+    @Override
     public String getPlace() {
         return "Seat " + seat.getLabel();
     }
