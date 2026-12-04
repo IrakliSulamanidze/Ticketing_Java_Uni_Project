@@ -8,7 +8,7 @@ GitHub: https://github.com/IrakliSulamanidze/Ticketing_Java_Uni_Project
 
 ## What it is
 
-A ticketing system for a small venue. Organizers create events with a seat map and standing places. Customers hold seats for 10 minutes, pay, and can cancel up to 48 hours before the event. After the event the venue admin pays the organizer, either with a commission or with a fixed fee, and can see every change in the audit log.
+A ticketing system for a small venue. Organizers create events with a seat map and standing places. Customers hold seats for 10 minutes, pay, and can cancel up to 48 hours before the event. Organizers can see who bought tickets for each event and how much each customer spent at all their events. After the event the venue admin pays the organizer, either with a commission or with a fixed fee, and can see every change in the audit log.
 
 It is a Spring Boot app with a REST API and a small web page for each role. The data is in an H2 database in memory, so it starts empty and the sample data is loaded on every start.
 
@@ -42,7 +42,7 @@ All passwords are pass123.
 - laura@example.com and diego@example.com are organizers
 - admin@example.com is the venue admin
 
-Laura's Jazz Trio Live already happened and is completed, so the admin can pay her right away. Anna has a ticket for Open Mic, which is less than 48 hours away, so cancelling it shows the error. About a minute after the start Anna also gets the 24 hour reminder for it in notifications.log.
+Laura's Jazz Trio Live already happened and is completed, so the admin can pay her right away. If Laura clicks Buyers on it, she sees Ben with 100.00 for this event and 150.00 for all her events, and Anna with 50.00, which is the 65.00 she paid minus the 15.00 refund. Anna has a ticket for Open Mic, which is less than 48 hours away, so cancelling it shows the error. About a minute after the start Anna also gets the 24 hour reminder for it in notifications.log.
 
 ## Where to look
 
@@ -50,7 +50,7 @@ The Java code is in src/main/java/com/ticketing:
 
 - model: the classes saved in the database. BaseEntity is the parent of all of them. User has Customer, Organizer and Admin. Ticket has SeatedTicket and StandingTicket. MoneyTransaction has Payment, Refund and Payout.
 - rule: PayoutRule with CommissionPayoutRule and FixedFeePayoutRule
-- service: the business rules. SeatHoldService (the seat lock), OrderService (checkout and the 10% group discount), TicketService (cancel and refunds), PayoutService (payouts and the finance summary), EventService, UserService, AuditService and the notification sender
+- service: the business rules. SeatHoldService (the seat lock), OrderService (checkout and the 10% group discount), TicketService (cancel and refunds), PayoutService (payouts and the finance summary), EventService (events and the buyers list for organizers), UserService, AuditService and the notification sender
 - exception: our own exceptions and GlobalExceptionHandler
 - controller and dto: the REST API and what it sends and receives
 - config: SecurityConfig for the login and DataLoader for the sample data
@@ -76,7 +76,7 @@ GlobalExceptionHandler turns every error into the same JSON body with timestamp,
 
 ## Tests
 
-61 JUnit 5 and Mockito tests, written as arrange, act, assert. They cover the money (checkout totals, the 10% discount, the event balance), the payout rules, the conflicts (a seat held by someone else or sold, standing sold out), the lock (held, released, expired, the job that frees expired holds), who is allowed to do what, the validation and the error handler, and the 24 hour reminder. The service package has more than 90% line coverage.
+64 JUnit 5 and Mockito tests, written as arrange, act, assert. They cover the money (checkout totals, the 10% discount, the event balance), the payout rules, the conflicts (a seat held by someone else or sold, standing sold out), the lock (held, released, expired, the job that frees expired holds), who is allowed to do what, the buyers list, the validation and the error handler, and the 24 hour reminder. The service package has more than 90% line coverage.
 
 ## Problems we found
 
@@ -88,7 +88,7 @@ GlobalExceptionHandler turns every error into the same JSON body with timestamp,
 
 ## Who did what
 
-- Irakli: project setup and the GitHub Actions build, seat holds, orders and tickets, the customer page, and he reviewed Owen's pull requests
+- Irakli: project setup and the GitHub Actions build, seat holds, orders and tickets, the customer page, the buyers list for organizers, and he reviewed Owen's pull requests
 - Bryan: users and login, the exceptions and the error handler, cancelling and refunds, notifications and reminders
 - Owen: events, seats and the audit log, the sample data, the start page and the organizer page, and he reviewed and merged most of the pull requests
 - Nikol: payouts and the payout rules, the admin page and this README
