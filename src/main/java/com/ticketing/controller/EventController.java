@@ -1,5 +1,6 @@
 package com.ticketing.controller;
 
+import com.ticketing.dto.BuyerResponse;
 import com.ticketing.dto.EventRequest;
 import com.ticketing.dto.EventResponse;
 import com.ticketing.dto.PricesRequest;
@@ -78,5 +79,11 @@ public class EventController {
         User user = userService.getByEmail(principal.getName());
         Event event = eventService.changePrices(user, id, request.seatPrice(), request.standingPrice());
         return EventResponse.from(event);
+    }
+
+    @GetMapping("/{id}/buyers")
+    public List<BuyerResponse> buyers(@PathVariable Long id, Principal principal) {
+        User user = userService.getByEmail(principal.getName());
+        return eventService.buyers(user, id);
     }
 }
