@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My events</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>My events</h1>
+    <div><span id="who"></span> <button class="light" onclick="signOut()">Sign out</button></div>
+</header>
+<main>
+    <div id="message" class="hidden"></div>
+
+    <section>
+        <h2>Events I organize</h2>
+        <table>
+            <thead>
+            <tr><th>Code</th><th>Event</th><th>Date</th><th>Status</th><th>Sold</th><th>Seats left</th>
+                <th>Standing left</th><th>Seat price</th><th>Standing price</th><th></th></tr>
+            </thead>
+            <tbody id="events"></tbody>
+        </table>
+        <p class="hint">An event can be completed after it starts. Cancelling refunds every ticket.</p>
+    </section>
+
+    <section>
+        <h2>Create an event</h2>
+        <form id="create-form">
+            <div class="columns">
+                <div>
+                    <label>Title <input id="title" required></label>
+                    <label>Venue <input id="venue" required></label>
+                    <label>Starts at <input id="startsAt" type="datetime-local" required></label>
+                    <label>Standing places <input id="standingCapacity" type="number" min="0" value="50" required></label>
+                </div>
+                <div>
+                    <label>Seat price (EUR) <input id="seatPrice" type="number" step="0.01" min="0.01" required></label>
+                    <label>Standing price (EUR) <input id="standingPrice" type="number" step="0.01" min="0.01" required></label>
+                    <label>Rows (1 to 26) <input id="rows" type="number" min="1" max="26" value="5" required></label>
+                    <label>Seats in each row (1 to 30) <input id="seatsPerRow" type="number" min="1" max="30" value="10" required></label>
+                </div>
+            </div>
+            <button type="submit">Create event</button>
+        </form>
+    </section>
+</main>
+<script src="common.js"></script>
+<script src="organizer.js"></script>
+</body>
+</html>

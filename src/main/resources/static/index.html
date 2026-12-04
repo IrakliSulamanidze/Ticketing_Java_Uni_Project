@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Ticketing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Event Ticketing</h1>
+</header>
+<main>
+    <div id="message" class="hidden"></div>
+
+    <section>
+        <h2>Upcoming events</h2>
+        <table>
+            <thead>
+            <tr><th>Event</th><th>Venue</th><th>Date</th><th>Seat</th><th>Standing</th><th>Seats left</th><th>Standing left</th></tr>
+            </thead>
+            <tbody id="events"></tbody>
+        </table>
+    </section>
+
+    <div class="columns">
+        <section>
+            <h2>Sign in</h2>
+            <form id="login-form">
+                <label>Email <input id="login-email" type="email" required></label>
+                <label>Password <input id="login-password" type="password" required></label>
+                <button type="submit">Sign in</button>
+            </form>
+            <p class="hint">Sample logins: anna@example.com (customer), laura@example.com (organizer),
+                admin@example.com (admin). The password is pass123.</p>
+        </section>
+
+        <section>
+            <h2>New customer</h2>
+            <form id="register-form">
+                <label>Name <input id="reg-name" required></label>
+                <label>Email <input id="reg-email" type="email" required></label>
+                <label>Password (at least 6 characters) <input id="reg-password" type="password" required></label>
+                <button type="submit">Create account</button>
+            </form>
+        </section>
+    </div>
+</main>
+<script src="common.js"></script>
+<script src="index.js"></script>
+</body>
+</html>
