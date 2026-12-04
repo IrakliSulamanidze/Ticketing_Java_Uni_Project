@@ -136,8 +136,14 @@ public class EventService {
         Map<String, BigDecimal> spentOnEvent = new HashMap<>();
         Map<String, BigDecimal> spentOnAllEvents = new HashMap<>();
         for (MoneyTransaction transaction : transactionRepository.findByEventOrganizerOrderByIdAsc(event.getOrganizer())) {
-            Customer customer = customerOf(transaction);
-            if (customer == null) {
+            // a payment belongs to the customer of its order and a refund to the customer of the ticket
+            // a payout goes to the organizer, so it is skipped
+            Customer customer;
+            if (transaction instanceof Payment) {
+                customer = ((Payment) transaction).getOrder().getCustomer();
+            } else if (transaction instanceof Refund) {
+                customer = ((Refund) transaction).getTicket().getOrder().getCustomer();
+            } else {
                 continue;
             }
             String email = customer.getEmail();
@@ -191,18 +197,6 @@ public class EventService {
         if (!event.isOrganizedBy(user)) {
             throw new UnauthorizedActionException("You can only change your own events");
         }
-    }
-
-    // a payment belongs to the customer of its order and a refund to the customer of the ticket
-    // a payout goes to the organizer, so it has no customer
-    private Customer customerOf(MoneyTransaction transaction) {
-        if (transaction instanceof Payment) {
-            return ((Payment) transaction).getOrder().getCustomer();
-        }
-        if (transaction instanceof Refund) {
-            return ((Refund) transaction).getTicket().getOrder().getCustomer();
-        }
-        return null;
     }
 
     private void addTo(Map<String, BigDecimal> sums, String email, BigDecimal amount) {
