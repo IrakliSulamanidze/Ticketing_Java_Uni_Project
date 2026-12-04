@@ -28,6 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -43,6 +45,9 @@ class PayoutServiceTest {
 
     @Mock
     private AuditService auditService;
+
+    @Mock
+    private NotificationSender notificationSender;
 
     @InjectMocks
     private PayoutService payoutService;
@@ -77,6 +82,7 @@ class PayoutServiceTest {
         assertEquals("ES9121000418450200051332", payout.getIban());
         assertTrue(event.isPaidOut());
         verify(transactionRepository).save(payout);
+        verify(notificationSender).send(eq("laura@example.com"), eq("Payout for Indie Night"), anyString());
     }
 
     @Test

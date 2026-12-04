@@ -47,6 +47,9 @@ class TicketServiceTest {
     @Mock
     private AuditService auditService;
 
+    @Mock
+    private NotificationSender notificationSender;
+
     @InjectMocks
     private TicketService ticketService;
 
