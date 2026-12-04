@@ -96,6 +96,8 @@ public class EventService {
     public Event changePrices(User user, Long eventId, BigDecimal seatPrice, BigDecimal standingPrice) {
         Event event = getEvent(eventId);
         checkOwner(user, event);
+        // a cancelled, completed or started event keeps its prices
+        event.checkOnSale();
         String before = event.getSeatPrice() + " / " + event.getStandingPrice();
         event.changePrices(seatPrice, standingPrice);
         auditService.record(user.getEmail(), "CHANGE_PRICES",

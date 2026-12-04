@@ -136,6 +136,19 @@ class EventServiceTest {
     }
 
     @Test
+    void pricesOfCompletedEventCannotChange() {
+        // arrange
+        Event event = TestData.event(laura, -1);
+        event.complete();
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(event));
+
+        // act + assert
+        assertThrows(EventClosedException.class,
+                () -> eventService.changePrices(laura, 1L, new BigDecimal("30.00"), new BigDecimal("18.00")));
+        assertEquals(new BigDecimal("25.00"), event.getSeatPrice());
+    }
+
+    @Test
     void cancellingEventRefundsTheTickets() {
         // arrange
         Event event = TestData.event(laura, 10);
