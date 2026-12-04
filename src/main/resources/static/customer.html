@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Buy tickets</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Buy tickets</h1>
+    <div><span id="who"></span> <button class="light" onclick="signOut()">Sign out</button></div>
+</header>
+<main>
+    <div id="message" class="hidden"></div>
+
+    <section>
+        <h2>1. Pick an event</h2>
+        <select id="event-select"></select>
+        <span id="event-info" class="hint"></span>
+    </section>
+
+    <section>
+        <h2>2. Pick your seats</h2>
+        <div class="stage">STAGE</div>
+        <div id="seat-map"></div>
+        <p class="legend">
+            <span></span>free <span style="background:#2a9d8f"></span>your pick
+            <span style="background:#f4c542"></span>held <span style="background:#9aa3ad"></span>sold
+        </p>
+        <button id="hold-button">Hold selected seats</button>
+        <button class="light" id="refresh-button">Refresh map</button>
+        <p class="hint">Held seats are kept for you for 10 minutes. You can pick up to 8 seats.</p>
+    </section>
+
+    <section>
+        <h2>3. Pay</h2>
+        <table>
+            <thead><tr><th>Seat</th><th>Held until</th><th></th></tr></thead>
+            <tbody id="holds"></tbody>
+        </table>
+        <p>
+            <label>Standing tickets <input id="standing" type="number" min="0" max="8" value="0"></label>
+        </p>
+        <button id="pay-button">Pay</button>
+        <p class="hint">5 or more tickets in one order get 10% off.</p>
+    </section>
+
+    <section>
+        <h2>My tickets</h2>
+        <table>
+            <thead><tr><th>Order</th><th>Event</th><th>Date</th><th>Ticket</th><th>Place</th><th>Price</th><th>Status</th><th></th></tr></thead>
+            <tbody id="tickets"></tbody>
+        </table>
+        <p class="hint">Tickets can be cancelled up to 48 hours before the event.</p>
+    </section>
+</main>
+<script src="common.js"></script>
+<script src="customer.js"></script>
+</body>
+</html>
