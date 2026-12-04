@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Venue admin</h1>
+    <div><span id="who"></span> <button class="light" onclick="signOut()">Sign out</button></div>
+</header>
+<main>
+    <div id="message" class="hidden"></div>
+
+    <section>
+        <h2>Completed events</h2>
+        <table>
+            <thead>
+            <tr><th>Code</th><th>Event</th><th>Organizer</th><th>Sales</th><th>Refunds</th><th>Paid out</th>
+                <th>Balance</th><th>Pay the organizer</th></tr>
+            </thead>
+            <tbody id="events"></tbody>
+        </table>
+        <p class="hint">The balance is sales minus refunds minus payouts, so after a payout it is what the venue keeps.</p>
+    </section>
+
+    <section>
+        <h2>Audit log</h2>
+        <table>
+            <thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
+            <tbody id="audit"></tbody>
+        </table>
+    </section>
+</main>
+<script src="common.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
