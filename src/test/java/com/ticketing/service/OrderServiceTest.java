@@ -33,6 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,6 +56,9 @@ class OrderServiceTest {
 
     @Mock
     private AuditService auditService;
+
+    @Mock
+    private NotificationSender notificationSender;
 
     @InjectMocks
     private OrderService orderService;
@@ -100,6 +105,7 @@ class OrderServiceTest {
         ArgumentCaptor<MoneyTransaction> payment = ArgumentCaptor.forClass(MoneyTransaction.class);
         verify(transactionRepository).save(payment.capture());
         assertEquals(new BigDecimal("40.00"), payment.getValue().signedAmount());
+        verify(notificationSender).send(eq("anna@example.com"), eq("Your tickets for Indie Night"), anyString());
     }
 
     @Test

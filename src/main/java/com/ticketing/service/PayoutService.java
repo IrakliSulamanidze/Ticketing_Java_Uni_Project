@@ -29,12 +29,14 @@ public class PayoutService {
     private final MoneyTransactionRepository transactionRepository;
     private final EventService eventService;
     private final AuditService auditService;
+    private final NotificationSender notificationSender;
 
     public PayoutService(MoneyTransactionRepository transactionRepository, EventService eventService,
-                         AuditService auditService) {
+                         AuditService auditService, NotificationSender notificationSender) {
         this.transactionRepository = transactionRepository;
         this.eventService = eventService;
         this.auditService = auditService;
+        this.notificationSender = notificationSender;
     }
 
     public Payout payOrganizer(User user, Long eventId, PayoutRuleType type, BigDecimal value) {
@@ -66,6 +68,8 @@ public class PayoutService {
         transactionRepository.save(payout);
         auditService.record(user.getEmail(), "PAYOUT",
                 event.getCode() + ", " + payout.getAmount() + " to " + organizer.getName() + " (" + rule.describe() + ")");
+        notificationSender.send(organizer.getEmail(), "Payout for " + event.getTitle(),
+                payout.getAmount() + " EUR was sent to " + organizer.getIban() + " (" + rule.describe() + ")");
         return payout;
     }
 

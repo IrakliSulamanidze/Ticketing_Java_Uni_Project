@@ -34,15 +34,17 @@ public class OrderService {
     private final MoneyTransactionRepository transactionRepository;
     private final EventService eventService;
     private final AuditService auditService;
+    private final NotificationSender notificationSender;
 
     public OrderService(OrderRepository orderRepository, SeatHoldRepository seatHoldRepository,
                         MoneyTransactionRepository transactionRepository, EventService eventService,
-                        AuditService auditService) {
+                        AuditService auditService, NotificationSender notificationSender) {
         this.orderRepository = orderRepository;
         this.seatHoldRepository = seatHoldRepository;
         this.transactionRepository = transactionRepository;
         this.eventService = eventService;
         this.auditService = auditService;
+        this.notificationSender = notificationSender;
     }
 
     // buys the seats the customer is holding for this event, plus some standing places
@@ -95,6 +97,8 @@ public class OrderService {
         transactionRepository.save(new Payment(event, order.getTotal(), order));
         auditService.record(customer.getEmail(), "CHECKOUT",
                 code + ", " + ticketCount + " tickets for " + event.getCode() + ", total " + order.getTotal());
+        notificationSender.send(customer.getEmail(), "Your tickets for " + event.getTitle(),
+                "Order " + code + ", " + ticketCount + " tickets, total " + order.getTotal() + " EUR");
         return order;
     }
 
