@@ -93,6 +93,9 @@ async function cancelEvent(id) {
 
 document.getElementById("create-form").addEventListener("submit", async function (event) {
     event.preventDefault();
+    // so a double click does not create the event twice
+    const button = document.querySelector("#create-form button");
+    button.disabled = true;
     try {
         const created = await api("POST", "/api/events", {
             title: document.getElementById("title").value,
@@ -109,6 +112,7 @@ document.getElementById("create-form").addEventListener("submit", async function
     } catch (e) {
         showError(e.message);
     }
+    button.disabled = false;
     await loadEvents();
 });
 
