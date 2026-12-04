@@ -52,6 +52,8 @@ public class Event extends BaseEntity {
 
     private int standingSold;
 
+    private boolean reminderSent;
+
     // standing places are only a counter, so two people buying the last ones at once is caught here
     @Version
     private Long version;
@@ -133,6 +135,10 @@ public class Event extends BaseEntity {
         this.standingPrice = standingPrice;
     }
 
+    public void markReminderSent() {
+        reminderSent = true;
+    }
+
     public int getSeatsLeft() {
         int left = 0;
         for (Seat seat : seats) {
@@ -195,6 +201,10 @@ public class Event extends BaseEntity {
 
     public int getStandingCapacity() {
         return standingCapacity;
+    }
+
+    public boolean isReminderSent() {
+        return reminderSent;
     }
 
     public List<Seat> getSeats() {

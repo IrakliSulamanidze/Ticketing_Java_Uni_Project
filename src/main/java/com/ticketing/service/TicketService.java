@@ -27,12 +27,14 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final MoneyTransactionRepository transactionRepository;
     private final AuditService auditService;
+    private final NotificationSender notificationSender;
 
     public TicketService(TicketRepository ticketRepository, MoneyTransactionRepository transactionRepository,
-                         AuditService auditService) {
+                         AuditService auditService, NotificationSender notificationSender) {
         this.ticketRepository = ticketRepository;
         this.transactionRepository = transactionRepository;
         this.auditService = auditService;
+        this.notificationSender = notificationSender;
     }
 
     public Ticket cancelTicket(User user, Long ticketId) {
@@ -51,6 +53,8 @@ public class TicketService {
         ticket.refund();
         transactionRepository.save(new Refund(event, ticket.getPrice(), ticket, "Cancelled by the customer"));
         auditService.record(user.getEmail(), "CANCEL_TICKET", ticket.getCode() + ", refund " + ticket.getPrice());
+        notificationSender.send(user.getEmail(), "Ticket cancelled",
+                "Ticket " + ticket.getCode() + " was cancelled, " + ticket.getPrice() + " EUR will be refunded");
         return ticket;
     }
 
@@ -59,6 +63,8 @@ public class TicketService {
         for (Ticket ticket : tickets) {
             ticket.refund();
             transactionRepository.save(new Refund(event, ticket.getPrice(), ticket, "Event cancelled"));
+            notificationSender.send(ticket.getOrder().getCustomer().getEmail(), event.getTitle() + " was cancelled",
+                    "Ticket " + ticket.getCode() + " is refunded, " + ticket.getPrice() + " EUR");
         }
         return tickets.size();
     }
