@@ -14,7 +14,7 @@ It is a Spring Boot app with a REST API and a small web page for each role. The 
 
 ## How to run
 
-You need JDK 21 (Temurin). Newer versions like 24 or 26 do not work with the Mockito and JaCoCo versions that come with Spring Boot 3.3, so the tests fail or print errors. In IntelliJ set the project SDK to 21 in File, Project Structure.
+You need JDK 21 (Temurin). Newer versions like 24 or 26 do not work with the Mockito version that comes with Spring Boot 3.3 or with our JaCoCo 0.8.12, so the tests fail or print errors. In IntelliJ set the project SDK to 21 in File, Project Structure.
 
 On a Mac you can see your JDKs and switch to 21 for the current terminal like this:
 
@@ -66,29 +66,32 @@ We only made a subclass when it really uses something from its parent.
 - Every ticket has a code, a price and a status, and refund() is written once in Ticket. Refunding means "mark it refunded, then free the place", and only the subclass knows what the place is. So releasePlace() and basePrice() are abstract. SeatedTicket frees its seat and StandingTicket frees one standing place.
 - A payment, a refund and a payout all have an event and an amount. Each subclass decides the sign in signedAmount(), so the balance of an event is just the sum.
 
-There are two interfaces. PayoutRule has two rules, and the admin picks one for each payout. NotificationSender has FileNotificationSender, which writes the messages to notifications.log with try-with-resources instead of sending real emails.
+We wrote two interfaces of our own. PayoutRule has two rules, and the admin picks one for each payout. NotificationSender has FileNotificationSender, which writes the messages to notifications.log with try-with-resources instead of sending real emails.
 
 ## Errors
 
 All our exceptions extend TicketingException, which extends RuntimeException and keeps the HTTP status. We made them unchecked on purpose, because Spring only rolls back a transaction for unchecked exceptions. For example, if Anna holds 3 seats and the third one is taken, the first two are released too.
 
-GlobalExceptionHandler turns every error into the same JSON body with timestamp, status, error, message and path. A validation error says which field is wrong, two people changing the same seat at the same time get a 409, and anything unexpected becomes a 500 with log.error and a short message. The pages show the message in red.
+GlobalExceptionHandler turns every error from our API into the same JSON body with timestamp, status, error, message and path. A wrong login gets the same fields from Spring's error page. A validation error says which field is wrong, two people changing the same seat or getting the same new order code at the same time get a 409, and anything unexpected becomes a 500 with log.error and a short message. The pages show the message in red.
 
 ## Tests
 
-64 JUnit 5 and Mockito tests, written as arrange, act, assert. They cover the money (checkout totals, the 10% discount, the event balance), the payout rules, the conflicts (a seat held by someone else or sold, standing sold out), the lock (held, released, expired, the job that frees expired holds), who is allowed to do what, the buyers list, the validation and the error handler, and the 24 hour reminder. The service package has more than 90% line coverage.
+65 unit tests with JUnit 5 and Mockito, written as arrange, act, assert, plus 4 Spring tests that start the whole app or its web layer. They cover the money (checkout totals, the 10% discount, the event balance), the payout rules, the conflicts (a seat held by someone else or sold, standing sold out), the lock (held, released, expired, the job that frees expired holds), who is allowed to do what, the buyers list, the validation and the error handler, and the 24 hour reminder. The service package has more than 90% line coverage.
 
 ## Problems we found
 
 - On JDK 26 the Mockito tests failed with "Java 26 is not supported by Byte Buddy". The fix was to use JDK 21, which is also what the guide asks for.
-- If the admin clicked Pay twice quickly, the organizer could be paid twice. Now the event has a paidOut flag and a @Version, so the second payout fails with a 409, and the button is disabled while it waits.
+- If the admin clicked Pay twice quickly, the organizer could be paid twice. Now the event has a paidOut flag and a @Version, so a second payout at the same moment fails with a 409 and a later one gets "was already paid out". The button is also disabled while it waits.
 - Two customers could take over the same expired seat hold at the same moment. We added @Version to SeatHold, so only the first one wins.
 - The 24 hour reminder job ran right at the start, before the sample data was loaded, so the reminder never showed up. It now starts one minute after the app starts.
 - Every test run wrote the sample messages into the real notifications.log. The app test now uses a fake NotificationSender.
+- Releasing an old hold from the page could free a seat that another customer held by then. Now releasing a hold that already ended gives an error.
+- The API let an organizer change the prices of a completed event, only the page hid the button. Now the service checks that the event is still on sale.
+- A double click on Pay could buy the standing tickets twice. The Pay and Create event buttons are now disabled while they wait.
 
 ## Who did what
 
-- Irakli: project setup and the GitHub Actions build, seat holds, orders and tickets, the customer page, the buyers list for organizers, and he reviewed Owen's pull requests
-- Bryan: users and login, the exceptions and the error handler, cancelling and refunds, notifications and reminders
+- Irakli: project setup and the GitHub Actions build, seat holds, orders and tickets, the customer page, the buyers list for organizers, and he reviewed Owen's and Bryan's pull requests
+- Bryan: users and login, the exceptions and the error handler, cancelling and refunds, notifications and reminders, and he reviewed and merged Nikol's last pull request
 - Owen: events, seats and the audit log, the sample data, the start page and the organizer page, and he reviewed and merged most of the pull requests
 - Nikol: payouts and the payout rules, the admin page and this README
