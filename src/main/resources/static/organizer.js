@@ -1,4 +1,6 @@
 let me;
+// event titles by id, for the heading of the buyers table
+let titles = {};
 
 async function loadEvents() {
     const events = await api("GET", "/api/events");
@@ -7,9 +9,10 @@ async function loadEvents() {
         if (e.organizerId !== me.id) {
             continue;
         }
-        let buttons = "";
+        titles[e.id] = e.title;
+        let buttons = "<button class='light' onclick='showBuyers(" + e.id + ")'>Buyers</button> ";
         if (e.status === "ON_SALE") {
-            buttons = "<button class='light' onclick='changePrices(" + e.id + ")'>Prices</button> "
+            buttons += "<button class='light' onclick='changePrices(" + e.id + ")'>Prices</button> "
                 + "<button class='light' onclick='completeEvent(" + e.id + ")'>Complete</button> "
                 + "<button class='danger' onclick='cancelEvent(" + e.id + ")'>Cancel</button>";
         }
@@ -22,6 +25,29 @@ async function loadEvents() {
         rows = "<tr><td colspan='10' class='hint'>You have no events yet</td></tr>";
     }
     document.getElementById("events").innerHTML = rows;
+    // the totals can change after a cancel, so the old buyers table is hidden until it is opened again
+    document.getElementById("buyers-box").className = "hidden";
+}
+
+// who bought tickets for this event and how much they spent at all my events
+async function showBuyers(id) {
+    try {
+        const buyers = await api("GET", "/api/events/" + id + "/buyers");
+        let rows = "";
+        for (const b of buyers) {
+            rows += "<tr><td>" + esc(b.name) + "</td><td>" + esc(b.email) + "</td><td>" + money(b.spentOnEvent) + "</td>"
+                + "<td>" + money(b.spentOnAllEvents) + "</td></tr>";
+        }
+        if (rows === "") {
+            rows = "<tr><td colspan='4' class='hint'>Nobody has bought a ticket yet</td></tr>";
+        }
+        document.getElementById("buyers").innerHTML = rows;
+        document.getElementById("buyers-title").textContent = "Buyers of " + titles[id];
+        document.getElementById("buyers-box").className = "";
+        document.getElementById("buyers-box").scrollIntoView();
+    } catch (e) {
+        showError(e.message);
+    }
 }
 
 async function changePrices(id) {
