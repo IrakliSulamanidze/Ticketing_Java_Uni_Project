@@ -38,8 +38,12 @@ async function loadSeats() {
             html += "<div class='seat-row'><span class='row-name'>" + row + "</span>";
         }
         // the seats are only greyed out when the page loads, so a seat can still be taken by someone else in between
+        let disabled = "";
+        if (seat.status !== "AVAILABLE") {
+            disabled = " disabled";
+        }
         html += "<button class='seat " + seat.status + "' id='seat-" + seat.id + "' onclick='pickSeat(" + seat.id + ")'"
-            + (seat.status === "AVAILABLE" ? "" : " disabled") + ">" + seat.number + "</button>";
+            + disabled + ">" + seat.number + "</button>";
     }
     html += "</div>";
     document.getElementById("seat-map").innerHTML = html;
@@ -48,7 +52,7 @@ async function loadSeats() {
 function pickSeat(id) {
     const button = document.getElementById("seat-" + id);
     if (selected.includes(id)) {
-        selected = selected.filter(function (s) { return s !== id; });
+        selected.splice(selected.indexOf(id), 1);
         button.classList.remove("selected");
     } else {
         selected.push(id);
@@ -99,6 +103,9 @@ async function releaseHold(id) {
 }
 
 async function pay() {
+    // so a double click does not buy the standing tickets twice
+    const button = document.getElementById("pay-button");
+    button.disabled = true;
     try {
         const order = await api("POST", "/api/orders", {
             eventId: Number(eventId()),
@@ -109,6 +116,7 @@ async function pay() {
     } catch (e) {
         showError(e.message);
     }
+    button.disabled = false;
     await loadSeats();
     await loadHolds();
     await loadTickets();

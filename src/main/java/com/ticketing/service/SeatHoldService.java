@@ -1,5 +1,6 @@
 package com.ticketing.service;
 
+import com.ticketing.exception.HoldExpiredException;
 import com.ticketing.exception.InvalidInputException;
 import com.ticketing.exception.NotFoundException;
 import com.ticketing.exception.SeatUnavailableException;
@@ -81,6 +82,10 @@ public class SeatHoldService {
         SeatHold hold = found.get();
         if (!hold.belongsTo(user)) {
             throw new UnauthorizedActionException("This hold belongs to another customer");
+        }
+        // an old hold from the page, the seat may already be held by someone else, so we must not free it
+        if (!hold.isActive()) {
+            throw new HoldExpiredException("This hold has already ended");
         }
         hold.release();
     }

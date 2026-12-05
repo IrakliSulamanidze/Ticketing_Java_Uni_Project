@@ -16,6 +16,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -54,7 +55,7 @@ public class Event extends BaseEntity {
 
     private boolean reminderSent;
 
-    // standing places are only a counter, so two people buying the last ones at once is caught here
+    // two people buying the last standing places at once, or two payouts at once, the second one fails here
     @Version
     private Long version;
 
@@ -207,7 +208,8 @@ public class Event extends BaseEntity {
         return reminderSent;
     }
 
+    // read only, seats are added with addSeat()
     public List<Seat> getSeats() {
-        return seats;
+        return Collections.unmodifiableList(seats);
     }
 }

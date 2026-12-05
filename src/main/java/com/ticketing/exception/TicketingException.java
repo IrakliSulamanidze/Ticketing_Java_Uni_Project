@@ -8,7 +8,7 @@ public abstract class TicketingException extends RuntimeException {
 
     private final HttpStatus status;
 
-    public TicketingException(String message, HttpStatus status) {
+    protected TicketingException(String message, HttpStatus status) {
         super(message);
         this.status = status;
     }
