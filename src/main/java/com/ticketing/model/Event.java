@@ -97,6 +97,9 @@ public class Event extends BaseEntity {
 
     public void reserveStanding(int count) {
         if (count > getStandingLeft()) {
+            if (getStandingLeft() == 1) {
+                throw new SeatUnavailableException("Only 1 standing place is left");
+            }
             throw new SeatUnavailableException("Only " + getStandingLeft() + " standing places are left");
         }
         standingSold = standingSold + count;

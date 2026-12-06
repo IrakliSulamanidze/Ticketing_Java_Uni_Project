@@ -55,7 +55,7 @@ The Java code is in src/main/java/com/ticketing:
 - controller and dto: the REST API and what it sends and receives
 - config: SecurityConfig for the login and DataLoader for the sample data
 
-The pages are in src/main/resources/static. index.html is the start page, and after sign in each role goes to its own page: customer.html, organizer.html or admin.html. The pages only call the API, so every rule is checked in Java. The tests are in src/test/java/com/ticketing.
+The pages are in src/main/resources/static. index.html is the start page, and after sign in each role goes to its own page: customer.html, organizer.html or admin.html. The pages only call the API, so every rule is checked in Java. The tests are in src/test/java/com/ticketing. The diagrams from our report are in docs/diagrams.
 
 ## How we used inheritance
 
