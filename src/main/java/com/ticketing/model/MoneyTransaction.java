@@ -26,7 +26,7 @@ public abstract class MoneyTransaction extends BaseEntity {
     protected MoneyTransaction() {
     }
 
-    public MoneyTransaction(Event event, BigDecimal amount) {
+    protected MoneyTransaction(Event event, BigDecimal amount) {
         if (amount.compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidInputException("An amount cannot be negative");
         }

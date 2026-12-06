@@ -2,6 +2,7 @@ package com.ticketing.service;
 
 import com.ticketing.TestData;
 import com.ticketing.exception.EventClosedException;
+import com.ticketing.exception.HoldExpiredException;
 import com.ticketing.exception.SeatUnavailableException;
 import com.ticketing.exception.UnauthorizedActionException;
 import com.ticketing.model.Customer;
@@ -148,6 +149,20 @@ class SeatHoldServiceTest {
 
         // act + assert
         assertThrows(UnauthorizedActionException.class, () -> seatHoldService.releaseHold(anna, 3L));
+        assertEquals(SeatStatus.HELD, seat.getStatus());
+    }
+
+    @Test
+    void endedHoldCannotFreeASeatSomeoneElseHolds() {
+        // arrange: anna's hold ran out and ben has the seat now, but anna's page still shows her old hold
+        seat.hold();
+        SeatHold annasOldHold = new SeatHold(anna, seat, LocalDateTime.now().minusMinutes(1));
+        annasOldHold.release();
+        seat.hold();
+        when(seatHoldRepository.findById(3L)).thenReturn(Optional.of(annasOldHold));
+
+        // act + assert
+        assertThrows(HoldExpiredException.class, () -> seatHoldService.releaseHold(anna, 3L));
         assertEquals(SeatStatus.HELD, seat.getStatus());
     }
 

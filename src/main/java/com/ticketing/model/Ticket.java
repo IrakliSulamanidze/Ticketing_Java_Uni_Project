@@ -36,7 +36,7 @@ public abstract class Ticket extends BaseEntity {
     protected Ticket() {
     }
 
-    public Ticket(String code, Order order, Event event) {
+    protected Ticket(String code, Order order, Event event) {
         this.code = code;
         this.order = order;
         this.event = event;

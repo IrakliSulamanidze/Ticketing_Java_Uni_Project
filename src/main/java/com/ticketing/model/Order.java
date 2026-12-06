@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 // ORDER is a word in SQL, so the table needs another name
@@ -61,7 +62,8 @@ public class Order extends BaseEntity {
         return total;
     }
 
+    // read only, tickets are added with addTicket()
     public List<Ticket> getTickets() {
-        return tickets;
+        return Collections.unmodifiableList(tickets);
     }
 }

@@ -3,6 +3,7 @@ package com.ticketing.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -18,7 +19,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 
-// every error ends up here and becomes the same json body, so the user never sees a stack trace
+// every error from our api ends up here and becomes the same json body, so the user never sees a stack trace
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -46,6 +47,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<ErrorResponse> handleLocking(ObjectOptimisticLockingFailureException e, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "Someone else changed this at the same time, please try again", request);
+    }
+
+    // two orders or events got the same new code, or two people registered the same email, at the same moment
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicate(DataIntegrityViolationException e, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "Someone else did the same thing at the same time, please try again", request);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
