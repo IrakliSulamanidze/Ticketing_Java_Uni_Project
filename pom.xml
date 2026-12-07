@@ -50,7 +50,7 @@
     </dependencies>
 
     <build>
-        <finalName>EventTicketing</finalName>
+        <finalName>IBON_EventTicketing</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

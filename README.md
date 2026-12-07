@@ -27,7 +27,7 @@ Then build, run the tests and start the app:
 
 ```
 ./mvnw verify
-java -jar target/EventTicketing.jar
+java -jar target/IBON_EventTicketing.jar
 ```
 
 On Windows use `mvnw.cmd verify` instead. The app runs at http://localhost:8080
